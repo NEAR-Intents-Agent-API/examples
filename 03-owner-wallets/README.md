@@ -25,12 +25,27 @@ signatures. A policy update that changes only what the API enforces (`destinatio
 
 ## NEAR owner
 
-Two runnable examples need an owner ed25519 key and its NEAR account (FullAccess not required —
-the API sponsors dispatch):
+The owner is the NEAR account, not one key: any live FullAccess key of the account signs every
+owner action (`agent_create`, grants, policy updates, freeze, archive, approval votes, delete), and
+a function-call key is refused with `owner_key_not_full_access`. `public_key` in
+`owner: { type: "near", account_id, public_key? }` is optional and informational; a NEP-413 proof
+may carry the `public_key` that signed. The API sponsors dispatch, so the account needs no NEAR for
+gas.
+
+Two runnable examples need an owner ed25519 key and its NEAR account:
 
 - `near/01-policy-local.ts` — change budget and timelock only: NEP-413, no transaction.
 - `near/02-policy-provider.ts` — change what the wallet provider enforces (actions, limits):
   NEP-366 delegate, submitted by the sponsor.
+
+### One owner key per main agent
+
+To let a main agent manage sub-agents without you signing each time, add a second FullAccess key to
+your NEAR account and give that key to the agent. It then signs `agent_create`, grants and policy
+updates for sub-agents itself, and deleting the key from the account ends its signatures at once. A
+FullAccess key controls the whole NEAR account, so give it only to an agent you trust as you trust
+the owner. An agent created earlier keeps approving by its original key until its next policy write
+signed by that key, which moves it to account-level approval.
 
 ## EVM owner
 

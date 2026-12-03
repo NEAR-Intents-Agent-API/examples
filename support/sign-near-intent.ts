@@ -36,12 +36,14 @@ export async function signNearIntent(
   rpcUrl: string,
 ): Promise<SignedData> {
   const { intent, signer } = generated;
-  if (signer.type !== "near" || keyPair.getPublicKey().toString() !== signer.public_key)
-    throw new Error("owner_account_mismatch");
+  if (signer.type !== "near") throw new Error("owner_account_mismatch");
+  // The owner is the account: any live FullAccess key of it signs, so the key used here need not be
+  // the one the owner was registered with (`signer.public_key` is informational).
+  const publicKey = keyPair.getPublicKey();
   if (intent.standard === "nep413")
     return {
       ...intent,
-      public_key: signer.public_key,
+      public_key: publicKey.toString(),
       signature: await signNep413(keyPair, {
         ...intent.payload,
         nonce: Buffer.from(intent.payload.nonce, "base64"),
@@ -51,13 +53,13 @@ export async function signNearIntent(
   const provider = new JsonRpcProvider({ url: rpcUrl });
   const access = await provider.viewAccessKey({
     accountId: signer.account_id,
-    publicKey: signer.public_key,
+    publicKey,
     finalityQuery: { finality: "optimistic" },
   });
   const delegateAction = {
     senderId: signer.account_id,
     receiverId: intent.payload.receiverId,
-    publicKey: keyPair.getPublicKey(),
+    publicKey,
     nonce: access.nonce + 1n,
     maxBlockHeight: BigInt(access.block_height) + 120n,
     actions: intent.payload.actions.map(({ params }) =>
