@@ -35,9 +35,12 @@ A settled exact-output request reports the input it spent in `details.amount_in`
 The provider checks the figure against a fresh quote before anything is signed. A `max_amount_in`
 below the quote's `amount_in` is refused with `above_max_amount_in`, and a `min_amount_out` above
 the quote's guaranteed `quote.min_amount_out` with `below_min_amount_out` (both 409, nothing sent;
-change the figure and use a new key). A dry run whose quote already misses the figure warns with the
-same code. `withdraw` takes no `memo`, and a withdrawal from the public balance
-(`confidential: false`) to chain `near` takes `amount` alone.
+change the figure and use a new key). The refusal's `meta.quoted_min_amount_out` or
+`meta.quoted_amount_in` is the fresh quote's figure, so a gap of a few units reads as drift. Without
+`min_amount_out` the floor is the fresh quote's own `min_amount_out`. A request a timelock or
+approval holds is quoted when it releases and fails for good on a miss, so leave it more room. A dry
+run whose quote already misses the figure warns with the same code. `withdraw` takes no `memo`, and
+a withdrawal from the public balance (`confidential: false`) to chain `near` takes `amount` alone.
 
 ## Confidential by default
 

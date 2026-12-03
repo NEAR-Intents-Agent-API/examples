@@ -11,6 +11,9 @@ type NearOwnerWallet = Extract<OwnerWallet, { type: "near" }>;
  * rules, issuing grants, approving or deleting. Keys never leave the wallet; the API only ever
  * receives the wallet's output. This module loads a plain ed25519 keypair from `.env`, exactly
  * the way a backend would hold the owner's wallet adapter.
+ *
+ * The owner is the NEAR account: any live FullAccess key of it signs, and `public_key` in the owner
+ * wallet is informational (it may be left out).
  */
 export function loadOwner(input?: { accountId?: string; privateKey?: string }) {
   const accountId = input?.accountId ?? required(config().ownerAccountId, "AGENT_OWNER_ACCOUNT_ID");
